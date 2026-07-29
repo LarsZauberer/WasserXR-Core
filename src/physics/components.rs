@@ -3,9 +3,6 @@ use wasserxr::{component, component_creator, scene::Scene};
 #[component]
 struct Collider {
     #[mutable]
-    scale: [f32; 3],
-
-    #[mutable]
     model: String,
 
     #[mutable]
@@ -15,7 +12,6 @@ struct Collider {
 impl Default for Collider {
     fn default() -> Self {
         Self {
-            scale: [1.0, 1.0, 1.0],
             model: "./assets/models/cube.obj".to_owned(),
             convex_decomposition: false,
         }
@@ -30,9 +26,6 @@ fn create_collider(_scene: &mut Scene) -> Option<Collider> {
 #[component]
 struct RigidBody {
     #[mutable]
-    scale: [f32; 3],
-
-    #[mutable]
     model: String,
 
     #[mutable]
@@ -42,7 +35,6 @@ struct RigidBody {
 impl Default for RigidBody {
     fn default() -> Self {
         Self {
-            scale: [1.0, 1.0, 1.0],
             model: "./assets/models/cube.obj".to_owned(),
             convex_decomposition: false,
         }

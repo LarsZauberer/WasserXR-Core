@@ -106,14 +106,9 @@ fn update_debug_entity(
     ensure_component_exists(scene, debug_entity, "Model");
     ensure_component_exists(scene, debug_entity, "Transform");
 
-    // The model and scale live on the collider/rigidbody component. The debug entity
-    // mirrors them so it renders the same mesh the physics shape was built from.
-    let Ok((scale, model)) =
-        scene.query::<(&[f32; 3], &String)>(entity, component, &["scale", "model"])
-    else {
+    let Ok((model,)) = scene.query::<(&String,)>(entity, component, &["model"]) else {
         return;
     };
-    let scale = *scale;
     let model = model.clone();
 
     let Ok((entity_model, entity_material)) = scene.query_mut::<(&mut String, &mut String)>(
@@ -127,14 +122,17 @@ fn update_debug_entity(
     *entity_model = model;
     *entity_material = material.to_owned();
 
-    let Ok((position, rotation)) =
-        scene.query::<(&[f32; 3], &[f32; 3])>(entity, "Transform", &["position", "rotation"])
-    else {
+    let Ok((position, rotation, scale)) = scene.query::<(&[f32; 3], &[f32; 3], &[f32; 3])>(
+        entity,
+        "Transform",
+        &["position", "rotation", "scale"],
+    ) else {
         return;
     };
 
     let position = *position;
     let rotation = *rotation;
+    let scale = *scale;
 
     let Ok((debug_position, debug_rotation, debug_scale)) =
         scene.query_mut::<(&mut [f32; 3], &mut [f32; 3], &mut [f32; 3])>(

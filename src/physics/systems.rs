@@ -201,28 +201,24 @@ fn collect_transforms(scene: &mut Scene, entities: &[Uuid], component: &str) -> 
     entities
         .iter()
         .filter_map(|entity| {
-            let Ok((position, rotation)) = scene.query::<(&[f32; 3], &[f32; 3])>(
+            let Ok((position, rotation, scale)) = scene.query::<(&[f32; 3], &[f32; 3], &[f32; 3])>(
                 *entity,
                 "Transform",
-                &["position", "rotation"],
+                &["position", "rotation", "scale"],
             ) else {
                 return None;
             };
             let position = *position;
             let rotation = *rotation;
+            let scale = *scale;
 
-            // The shape size and model live on the collider/rigidbody component, not the
-            // Transform.
-            let Ok((scale, model, convex_decomposition)) = scene
-                .query::<(&[f32; 3], &String, &bool)>(
-                    *entity,
-                    component,
-                    &["scale", "model", "convex_decomposition"],
-                )
-            else {
+            let Ok((model, convex_decomposition)) = scene.query::<(&String, &bool)>(
+                *entity,
+                component,
+                &["model", "convex_decomposition"],
+            ) else {
                 return None;
             };
-            let scale = *scale;
             let model = model.clone();
             let convex_decomposition = *convex_decomposition;
             let shape_asset = shape_asset_name(convex_decomposition);
@@ -275,12 +271,11 @@ fn pose_from_transform(transform: &TransformData) -> Pose {
     )
 }
 
-// Number of subdivisions used when scaling turns a round shape (e.g. a non-uniformly
-// scaled ball) into an approximated convex mesh.
+// Number of subdivisions used when scaling turns a rounded shape into an approximated
+// convex mesh.
 const SCALE_SUBDIVISIONS: u32 = 20;
 
-// The cached asset shape is used 1:1 with the component scale, matching a rendered
-// model at that Transform scale.
+// The cached asset shape is used 1:1 with the Transform scale.
 fn scaled_shape(transform: &TransformData) -> SharedShape {
     if transform.scale == [1.0, 1.0, 1.0] {
         return transform.shape.clone();
