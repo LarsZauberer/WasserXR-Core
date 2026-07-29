@@ -10,13 +10,6 @@ use crate::{
     opengl_model_asset::Mesh,
 };
 
-#[attacher(renderer)]
-fn renderer_attach(scene: &mut Scene) {
-    if let Err(err) = ensure_opengl_window(scene) {
-        error!(scene, "Failed to initialize renderer: {}", err);
-    }
-}
-
 #[system(entities=[["Camera"], ["Model"]])]
 fn renderer(scene: &mut Scene, entities: Vec<Vec<Uuid>>) {
     // Check if there is a camera
